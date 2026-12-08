@@ -1,0 +1,23 @@
+{
+ "id": "NX1C-06",
+ "name": "NX1C-06: Page 5 for the technician: task button yes, start and end no (UI render)",
+ "desc": "Area: Fix QN-P1-178 (client 1, fix repo qnx-fix-qn-p1-178-client1-20261208): `features/changeover/server/msChangeover.js` (FLOOR list for start/end) and `features/changeover/ui/ChangeoverPanel.tsx` (page 5 form and end buttons) Roles: tech.dave Kind: role variant (UI), BUG Rules checked: MS-08 / test 178 step 3897: only Machine Operator and Supervisor start or end a changeover (403 \"Forbidden: only floor roles ...\" for every other role); the technician keeps marking changeover tasks done and reads the list, queue and report. Setup: Slice: `node --test tests/nx1-sheets-changeover.test.js` (Node 20+; set NODE_PATH to a node_modules with `typescript` to also render page 5). Full app: QN Lean users operator.1, supervisor.a, tech.dave, a Plant manager, a CI lead, admin; Plant A Line 1 with products P-01 and P-02 and one changeover SOP task.",
+ "check": "tests/nx1-sheets-changeover.test.js",
+ "steps": [
+  {
+   "n": 1,
+   "description": "Log in as tech.dave and open page 5 while one changeover is in progress with an open task.",
+   "success_symptom": "Panel, status and task state are shown; the task \"Done\" button is shown."
+  },
+  {
+   "n": 2,
+   "description": "Look for the start form and the End button.",
+   "success_symptom": "Neither co-start nor co-end is on the page."
+  },
+  {
+   "n": 3,
+   "description": "Run the slice check NX1C-06 (renders ChangeoverPanel.tsx; skipped when typescript is not resolvable).",
+   "success_symptom": "PASS on the fix; FAIL on the unfixed temp repo."
+  }
+ ]
+}
