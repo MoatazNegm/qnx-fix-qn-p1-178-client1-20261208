@@ -5,7 +5,9 @@
 let C = null;
 const D = () => C.db;
 const ADMIN = ['Admin', 'System Administrator'];
-const FLOOR = ['Machine Operator', 'Maintenance Technician', 'Supervisor'];
+// QN-P1-178 (test 178 step 3897): only the operator and the supervisor start or end a changeover; the technician's page 5
+// is read-only apart from marking changeover tasks done (that route keeps its own list).
+const FLOOR = ['Machine Operator', 'Supervisor'];
 const bad = (res, m) => res.status(400).json({ error: 'Validation Error: ' + m });
 const r2 = n => Math.round(n * 100) / 100;
 const canon = (site, line) => { try { return C.canonLine(site || null, line) || line; } catch (e) { return line; } };

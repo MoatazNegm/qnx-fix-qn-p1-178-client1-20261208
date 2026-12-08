@@ -11,7 +11,9 @@ export function ChangeoverPanel({ authFetch, role }: { authFetch: AF; role: stri
   const [f, setF] = useState<any>({ site: '', line: '', from_product: '', to_product: '' });
   const [ends, setEnds] = useState<any>({});
   const [msg, setMsg] = useState('');
-  const floor = ['Machine Operator', 'Maintenance Technician', 'Supervisor'].includes(role);
+  // QN-P1-178: start/end form and end buttons only for the operator and the supervisor; the technician still marks tasks done
+  const floor = ['Machine Operator', 'Supervisor'].includes(role);
+  const taskWorker = floor || role === 'Maintenance Technician';
   const load = useCallback(async () => {
     const r = await authFetch(`${API}/changeover?open=1`); setRows(r.ok ? await r.json() : []);
     const p = await authFetch(`${API}/changeover/report`); setRep(p.ok ? await p.json() : null);
@@ -43,7 +45,7 @@ export function ChangeoverPanel({ authFetch, role }: { authFetch: AF; role: stri
           {r.tasks.map((t: any) => (
             <div key={t.id} style={{ fontSize: 13, marginTop: 4 }}>
               <span data-testid="co-task-state">{t.done_at ? 'Done' : 'Open'}</span>: {t.title}
-              {!t.done_at && floor && <BusyButton type="button" className="btn btn-outline" style={{ marginInlineStart: 8, padding: '2px 10px', fontSize: 12 }} data-testid="co-task-done" onClick={() => post(`/changeover/${r.co_id}/tasks/${t.id}/done`, {}, 'Task done.')}>Done</BusyButton>}
+              {!t.done_at && taskWorker && <BusyButton type="button" className="btn btn-outline" style={{ marginInlineStart: 8, padding: '2px 10px', fontSize: 12 }} data-testid="co-task-done" onClick={() => post(`/changeover/${r.co_id}/tasks/${t.id}/done`, {}, 'Task done.')}>Done</BusyButton>}
             </div>
           ))}
           {r.status === 'InProgress' && floor && (
